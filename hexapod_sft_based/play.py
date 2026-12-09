@@ -139,16 +139,16 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HexapodRoughPPORunnerCfg):
     log_dir = os.path.dirname(resume_path)
     env_cfg.log_dir = log_dir
 
-    env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
     if args_cli.video:
-        env = gym.wrappers.RecordVideo(
-            env,
-            video_folder=os.path.join(log_dir, "videos", "play"),
-            step_trigger=lambda step: step == 0,
-            video_length=args_cli.video_length,
-            disable_logger=True,
-        )
-        print(f"[INFO] Recording {args_cli.video_length} steps to {os.path.join(log_dir, 'videos', 'play')}")
+        # Follow robot 0 from behind and above so the gait is visible.
+        env_cfg.viewer.origin_type = "asset_root"
+        env_cfg.viewer.asset_name = "robot"
+        env_cfg.viewer.env_index = 0
+        env_cfg.viewer.eye = (0.9, 0.9, 0.55)
+        env_cfg.viewer.lookat = (0.0, 0.0, 0.0)
+    env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
+    # gymnasium's RecordVideo expects a 5-value step(); HIMLoco's env returns 6, so frames are grabbed by hand.
+    video_path, frames = os.path.join(log_dir, "videos", "play", "play.mp4"), []
     env = HimlocoVecEnvWrapper(
         env, history_length=agent_cfg.history_length, privileged_history_length=agent_cfg.privileged_history_length
     )
@@ -187,6 +187,8 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HexapodRoughPPORunnerCfg):
         with torch.inference_mode():
             obs, *_ = env.step(policy(obs))
         step += 1
+        if args_cli.video:
+            frames.append(base_env.render())
 
         if print_steps and step % print_steps == 0:
             c = base_env.command_manager.get_command("base_velocity")[0]
@@ -199,6 +201,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HexapodRoughPPORunnerCfg):
             )
 
         if args_cli.video and step >= args_cli.video_length:
+            import imageio
+
+            os.makedirs(os.path.dirname(video_path), exist_ok=True)
+            imageio.mimsave(video_path, frames, fps=int(round(1 / dt)))
+            print(f"[INFO] Saved video: {video_path}")
             break
         if args_cli.real_time:
             time.sleep(max(0.0, dt - (time.time() - start)))

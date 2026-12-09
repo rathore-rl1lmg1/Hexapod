@@ -69,6 +69,9 @@ terms.
 0.078 m/s mean error, never falls (every episode runs the full 1000 steps) and reaches a mean episode reward
 of 32.4. The checkpoint `results/checkpoint/model_1800.pt` is included.
 
+<p align="center"><img src="media/sim_walk.gif" width="60%" alt="Trained policy walking in simulation"><br>
+  <sub>Checkpoint 1900 walking in Isaac Lab (random 0.2 m/s commands). Full video: <a href="media/sim_walk_model1900.mp4">sim_walk_model1900.mp4</a></sub></p>
+
 <p align="center"><img src="results/plots/training_curves.png" width="80%" alt="Training curves"></p>
 
 ## 4. On hardware
