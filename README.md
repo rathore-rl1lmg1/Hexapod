@@ -103,3 +103,7 @@ H=source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/hexapod_sft_base
 # watch the newest policy; 16 robots walking in random directions
 ./isaaclab.sh -p $H/play.py --num_envs 16 --random_speed 0.15
 ```
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
