@@ -65,6 +65,12 @@ been copied from a quadruped that walks at 1-2 m/s; at the hexapod's 0.2 m/s, st
 shuffled with three legs always down and three always up, which led to the foot air-time and stuck-foot
 terms.
 
+**Results** ([details](results/README.md)): after ~1,900 iterations the policy tracks speed commands with
+0.078 m/s mean error, never falls (every episode runs the full 1000 steps) and reaches a mean episode reward
+of 32.4. The checkpoint `results/checkpoint/model_1800.pt` is included.
+
+<p align="center"><img src="results/plots/training_curves.png" width="80%" alt="Training curves"></p>
+
 ## 4. On hardware
 
 The deploy code in [`hexapod_sft_based/deploy/`](hexapod_sft_based/deploy) runs the policy on the robot's
@@ -90,6 +96,7 @@ onboard computer with only `onnxruntime` and the Dynamixel SDK (no Isaac Lab, no
 |---|---|
 | [`hexapod_sft_based/`](hexapod_sft_based) | Isaac Lab task package: robot and scene configs, flat and rough environments, rewards, PPO, `train.py`, `play.py`, and `deploy/` for the real robot. Its [README](hexapod_sft_based/README.md) is the full technical reference. |
 | [`urdf/hexapod_urdf_package/`](urdf/hexapod_urdf_package) | Robot URDF, MJCF, STL meshes and a mass/inertia report. |
+| [`results/`](results) | Training curves, final metrics and the trained checkpoint. |
 | [`media/`](media) | Photos and renders. |
 
 ## Quick start
