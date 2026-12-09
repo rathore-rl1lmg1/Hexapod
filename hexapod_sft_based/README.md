@@ -19,6 +19,7 @@ with HIMLoco-style PPO.
 | `agents/hexapod_ppo_cfg.py` | Settings for `ppo/` (same values as the HIMLoco config). |
 | `train.py` | Trains a task with `ppo/`. See [Train](#train). |
 | `play.py` | Plays a trained policy, with optional fixed commands, and exports it. See [Play](#play). `ppo/export.py` holds the TorchScript export it uses. |
+| `deploy/` | Runs a trained policy on the real robot (AX-12A servos + IMU), with calibration tools. No Isaac Lab needed. See [deploy/README.md](deploy/README.md). |
 | `__init__.py` | Registers the four gym tasks listed in [Velocity tasks](#velocity-tasks-training-and-playing). |
 
 ## Requirements

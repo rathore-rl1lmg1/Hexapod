@@ -1,0 +1,55 @@
+# Hexapod hardware description, read by calibrate.py and deploy.py.
+# Edit this file by hand. Calibration results (zero ticks and directions) go to calibration.yaml.
+
+# ---- Dynamixel bus (U2D2 or similar USB adapter, Protocol 1.0) ----
+port: /dev/ttyUSB0
+baudrate: 1000000
+
+# ---- servo ID of every leg joint ----
+# CHANGE THESE to your robot's IDs. Names are the simulation joint names.
+servo_ids:
+  lf_coxa_joint: 1
+  lf_femur_joint: 2
+  lf_tibia_joint: 3
+  lm_coxa_joint: 4
+  lm_femur_joint: 5
+  lm_tibia_joint: 6
+  lr_coxa_joint: 7
+  lr_femur_joint: 8
+  lr_tibia_joint: 9
+  rf_coxa_joint: 10
+  rf_femur_joint: 11
+  rf_tibia_joint: 12
+  rm_coxa_joint: 13
+  rm_femur_joint: 14
+  rm_tibia_joint: 15
+  rr_coxa_joint: 16
+  rr_femur_joint: 17
+  rr_tibia_joint: 18
+
+# ---- joint limits (rad, around the standing pose), the same 90 % of the URDF limits used in training ----
+# Every target sent to a servo is clamped to these.
+joint_limits:
+  coxa: [-0.945, 0.945]
+  femur: [-1.413, 1.413]
+  tibia: [-1.413, 1.413]
+
+# ---- servo settings ----
+torque_limit: 1023     # RAM torque limit, 0-1023 = 0-100 %
+compliance_margin: 1   # AX-12A has no PID registers; margin/slope set its position response
+compliance_slope: 32
+stand_speed: 100       # moving speed while standing up / sitting (1-1023, ~0.111 rpm per unit)
+policy_speed: 0        # moving speed while the policy runs (0 = maximum, as in simulation)
+velocity_source: servo # joint velocities from the servos' present-speed register, or "diff" (from positions)
+
+# ---- IMU ----
+imu:
+  type: bno055         # bno055 (I2C) or none (bench tests only: reports level and not rotating)
+  i2c_address: 0x28
+  # Rotation from the IMU's axes to the robot's (x forward, y left, z up): body = R @ sensor.
+  rotation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  # Most IMUs report the gravity vector pointing UP (+9.8 on z when level). Set false if yours points down.
+  gravity_points_up: true
+
+# ---- safety ----
+max_target_step: 0.2   # rad: largest change of any joint target in one 20 ms step

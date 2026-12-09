@@ -63,17 +63,23 @@ terms.
 
 ## 4. On hardware
 
-The trained policy is exported by `play.py` (TorchScript and ONNX, plus a `deploy.yaml` with the joint order,
-default pose, gains and scales) and tested on the physical robot. Because the actor uses only proprioception,
-everything it needs is measurable on the robot: joint positions and velocities from the AX-12A servos, and body
-orientation and angular rate from an IMU. The policy then sends 18 joint position targets to the servos at
-50 Hz.
+The deploy code in [`hexapod_sft_based/deploy/`](hexapod_sft_based/deploy) runs the policy on the robot's
+onboard computer with only `onnxruntime` and the Dynamixel SDK (no Isaac Lab, no GPU):
+
+1. **Export:** `play.py` writes the estimator + actor as one ONNX file (`hexapod_policy.onnx`); training writes
+   `deploy.yaml` with the joint order, default pose and observation/action scales.
+2. **Calibrate:** `calibrate.py` records each servo's zero at the standing pose and its direction against the
+   simulation's conventions, and checks the IMU mounting.
+3. **Run:** `deploy.py` runs the 50 Hz loop: read the 18 servos and the IMU, build the same 63-value
+   observation as in simulation, stack 6 steps, run the policy, sync-write the 18 position targets. Keyboard
+   commands set the walking speed and turn rate. Safety: joint limits, a per-step target rate limit, a
+   dry-run mode and a fake-hardware mode.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| [`hexapod_sft_based/`](hexapod_sft_based) | Isaac Lab task package: robot and scene configs, flat and rough environments, rewards, PPO, `train.py`, `play.py`. Its [README](hexapod_sft_based/README.md) is the full technical reference. |
+| [`hexapod_sft_based/`](hexapod_sft_based) | Isaac Lab task package: robot and scene configs, flat and rough environments, rewards, PPO, `train.py`, `play.py`, and `deploy/` for the real robot. Its [README](hexapod_sft_based/README.md) is the full technical reference. |
 | [`urdf/hexapod_urdf_package/`](urdf/hexapod_urdf_package) | Robot URDF, MJCF, STL meshes and a mass/inertia report. |
 | [`media/`](media) | Photos and renders. |
 

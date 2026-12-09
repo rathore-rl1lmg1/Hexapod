@@ -11,7 +11,8 @@
 * Loads the latest checkpoint of the task's experiment (``logs/himloco_rsl_rl/hexapod_{flat,rough}``), or
   ``--load_run`` / ``--checkpoint``. A training task name is switched to its ``-Play`` version.
 * Exports the policy next to the checkpoint, in ``exported/``: ``policy.pt`` (TorchScript, estimator +
-  actor) and ``encoder.onnx`` + ``policy.onnx``. Skip with ``--no_export``.
+  actor), ``hexapod_policy.onnx`` (the same in one ONNX file, for ``deploy/deploy.py``) and ``encoder.onnx`` +
+  ``policy.onnx``. Skip with ``--no_export``.
 * ``--lin_vel_x/--lin_vel_y/--ang_vel_z`` set one fixed command for every robot (default: the Play task's
   0.2 m/s straight ahead). The speed curriculum is off, so the command stays as given.
 * Prints robot 0's commanded and measured velocity every ``--print_every`` seconds (0: never).
@@ -75,7 +76,10 @@ from isaaclab.utils.assets import retrieve_file_path
 from isaaclab_tasks.manager_based.locomotion.hexapod_sft_based.agents.hexapod_ppo_cfg import (
     HexapodRoughPPORunnerCfg,
 )
-from isaaclab_tasks.manager_based.locomotion.hexapod_sft_based.ppo.export import export_policy_as_jit
+from isaaclab_tasks.manager_based.locomotion.hexapod_sft_based.ppo.export import (
+    export_policy_as_jit,
+    export_policy_as_onnx,
+)
 from isaaclab_tasks.manager_based.locomotion.hexapod_sft_based.ppo.runner import HexapodPPORunner
 from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
@@ -160,6 +164,8 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HexapodRoughPPORunnerCfg):
         export_dir = os.path.join(log_dir, "exported")
         # Not HIMLoco's JIT export: it assumes the Go2's 45-value step (see ppo/export.py).
         export_policy_as_jit(runner.alg.actor_critic, export_dir, "policy.pt")
+        # One-file ONNX (estimator + actor) for the robot: deploy/deploy.py loads this.
+        export_policy_as_onnx(runner.alg.actor_critic, export_dir, "hexapod_policy.onnx")
         export_himloco_policy_as_onnx(
             runner.alg.actor_critic,
             path=export_dir,
@@ -167,7 +173,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HexapodRoughPPORunnerCfg):
             policy_filename="policy.onnx",
             verbose=False,
         )
-        print(f"[INFO] Exported policy.pt, encoder.onnx and policy.onnx to {export_dir}")
+        print(f"[INFO] Exported policy.pt, hexapod_policy.onnx, encoder.onnx and policy.onnx to {export_dir}")
 
     base_env = env.unwrapped
     robot = base_env.scene["robot"]

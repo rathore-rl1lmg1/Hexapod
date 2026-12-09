@@ -43,3 +43,24 @@ def export_policy_as_jit(actor_critic, path: str, filename: str = "policy.pt") -
     file = os.path.join(path, filename)
     torch.jit.script(module).save(file)
     return file
+
+
+def export_policy_as_onnx(actor_critic, path: str, filename: str = "hexapod_policy.onnx") -> str:
+    """Save the same estimator + actor policy as one ONNX file for the robot (``deploy/deploy.py``).
+
+    Input ``obs_history`` (1, history steps x num_one_step_obs), newest step first; output ``actions`` (1, 18).
+    """
+    os.makedirs(path, exist_ok=True)
+    module = _HexapodPolicy(actor_critic).to("cpu").eval()
+    num_obs = actor_critic.estimator.encoder[0].in_features
+    file = os.path.join(path, filename)
+    torch.onnx.export(
+        module,
+        torch.zeros(1, num_obs),
+        file,
+        input_names=["obs_history"],
+        output_names=["actions"],
+        opset_version=17,
+        dynamo=False,
+    )
+    return file
