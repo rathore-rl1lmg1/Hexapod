@@ -9,6 +9,10 @@ CAD design → URDF → GPU simulation in Isaac Lab → PPO training → deploym
   <img src="media/hardware_v2.png" width="32%" alt="Hardware with lidar and depth camera">
 </p>
 
+<p align="center">
+  <a href="https://drive.google.com/file/d/1DUB4dmvFPYCV4HGdAFqwwYLsrDIgPy2I/view?usp=drivesdk"><b>▶ Watch the hexapod walking on hardware (video)</b></a>
+</p>
+
 ## 1. Robot design
 
 - **18 degrees of freedom:** six legs (`lf, lm, lr, rf, rm, rr`), each a 3-joint chain: coxa (yaw), femur
@@ -74,6 +78,11 @@ onboard computer with only `onnxruntime` and the Dynamixel SDK (no Isaac Lab, no
    observation as in simulation, stack 6 steps, run the policy, sync-write the 18 position targets. Keyboard
    commands set the walking speed and turn rate. Safety: joint limits, a per-step target rate limit, a
    dry-run mode and a fake-hardware mode.
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1DUB4dmvFPYCV4HGdAFqwwYLsrDIgPy2I/view?usp=drivesdk"><img src="media/hardware_v2.png" width="45%" alt="Hardware test video: click to play"></a><br>
+  <sub>Hardware test: click the image to play the video (Google Drive)</sub>
+</p>
 
 ## Repository layout
 
